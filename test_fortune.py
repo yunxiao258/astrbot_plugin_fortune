@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
 """astrbot_plugin_fortune 单元测试：内容库 / 参数解析 / 今日运势 / 星座 / 生肖 / 抽签 / 配置防御"""
+
 import asyncio
 import json
 import os
@@ -10,15 +10,15 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from astrbot_plugin_fortune.main import (  # noqa: E402
+from astrbot_plugin_fortune.main import (
     ADVICES,
     GRADE_INFO,
     JI_LIST,
     LOTS,
     LUCKY_COLORS,
     ONE_LINERS,
-    SIGNS,
     SIGN_ALIASES,
+    SIGNS,
     YI_LIST,
     ZODIACS,
     FortunePlugin,
@@ -27,6 +27,7 @@ from astrbot_plugin_fortune.main import (  # noqa: E402
 
 class FakeSession:
     """最小会话替身：仅提供 str() 表示"""
+
     def __init__(self, umo="default:GroupMessage:123"):
         self.umo = umo
 
@@ -36,6 +37,7 @@ class FakeSession:
 
 class FakeEvent:
     """最小事件替身：仅支持 message_str 与 session"""
+
     def __init__(self, message_str="", umo="default:GroupMessage:123"):
         self.message_str = message_str
         self.session = FakeSession(umo)
@@ -241,8 +243,20 @@ class TestSignFortune(FortuneTestCase):
 
     def test_all_signs_work(self):
         p = self._make()
-        for alias in ["白羊", "金牛", "双子", "巨蟹", "狮子", "处女",
-                      "天秤", "天蝎", "射手", "摩羯", "水瓶", "双鱼"]:
+        for alias in [
+            "白羊",
+            "金牛",
+            "双子",
+            "巨蟹",
+            "狮子",
+            "处女",
+            "天秤",
+            "天蝎",
+            "射手",
+            "摩羯",
+            "水瓶",
+            "双鱼",
+        ]:
             result = run(p.cmd_sign(FakeEvent(f"/星座 {alias}")))
             self.assertNotIn("用法", result[0].text, f"星座 {alias} 解析失败")
 
@@ -278,7 +292,20 @@ class TestZodiacFortune(FortuneTestCase):
 
     def test_all_zodiacs_work(self):
         p = self._make()
-        for z in ["鼠", "牛", "虎", "兔", "龙", "蛇", "马", "羊", "猴", "鸡", "狗", "猪"]:
+        for z in [
+            "鼠",
+            "牛",
+            "虎",
+            "兔",
+            "龙",
+            "蛇",
+            "马",
+            "羊",
+            "猴",
+            "鸡",
+            "狗",
+            "猪",
+        ]:
             result = run(p.cmd_zodiac(FakeEvent(f"/生肖 {z}")))
             self.assertNotIn("用法", result[0].text, f"生肖 {z} 解析失败")
 
@@ -331,7 +358,9 @@ class TestConfigDefense(FortuneTestCase):
     """配置脏值防御：非法 int/bool 回退默认值"""
 
     def test_dirty_int_values(self):
-        p = self._make({"lucky_number_max": "abc", "max_daily_records": None, "keep_days": "3.5"})
+        p = self._make(
+            {"lucky_number_max": "abc", "max_daily_records": None, "keep_days": "3.5"}
+        )
         self.assertEqual(p._int_cfg("lucky_number_max", 99), 99)
         self.assertEqual(p._int_cfg("max_daily_records", 1000), 1000)
         self.assertEqual(p._int_cfg("keep_days", 7), 7)
@@ -354,12 +383,14 @@ class TestConfigDefense(FortuneTestCase):
 
     def test_dirty_config_does_not_crash_daily(self):
         # 脏配置下今日运势仍可正常工作
-        p = self._make({
-            "lucky_number_max": "oops",
-            "max_daily_records": "oops",
-            "keep_days": "oops",
-            "enable_persistence": "oops",
-        })
+        p = self._make(
+            {
+                "lucky_number_max": "oops",
+                "max_daily_records": "oops",
+                "keep_days": "oops",
+                "enable_persistence": "oops",
+            }
+        )
         result = run(p.cmd_daily(FakeEvent("/运势")))
         self.assertIn("幸运数字", result[0].text)
 
@@ -384,7 +415,9 @@ class TestPersistenceData(FortuneTestCase):
     def test_corrupt_data_reset(self):
         # 损坏的数据文件不导致插件崩溃（结构校验重置）
         with tempfile.TemporaryDirectory(prefix="fortune_corrupt_") as tmp:
-            with open(os.path.join(tmp, "fortune_data.json"), "w", encoding="utf-8") as f:
+            with open(
+                os.path.join(tmp, "fortune_data.json"), "w", encoding="utf-8"
+            ) as f:
                 f.write("not a json {{{")
             p = FortunePlugin(None, {}, data_dir=tmp)
             self.assertEqual(p._data, {"daily": {}})

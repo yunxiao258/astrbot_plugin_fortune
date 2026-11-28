@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """fortune 插件新功能测试（v1.1.0）：用户级运势、连续占卜加成、欧皇榜、缘分配对。"""
 
 import asyncio
@@ -11,7 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from astrbot_plugin_fortune.main import (  # noqa: E402
+from astrbot_plugin_fortune.main import (
     AFFINITY_LEVELS,
     FortunePlugin,
 )
@@ -28,8 +27,14 @@ class FakeSession:
 class FakeEvent:
     """支持发送者的最小事件替身"""
 
-    def __init__(self, message_str="", umo="default:GroupMessage:123",
-                 sender_id="u1", sender_name="小明", messages=None):
+    def __init__(
+        self,
+        message_str="",
+        umo="default:GroupMessage:123",
+        sender_id="u1",
+        sender_name="小明",
+        messages=None,
+    ):
         self.message_str = message_str
         self.session = FakeSession(umo)
         self.unified_msg_origin = umo
@@ -114,7 +119,8 @@ class TestStreakBonus(unittest.TestCase):
     def _seed_yesterday(self, p, uid="s1"):
         y = yesterday()
         p._data["daily"].setdefault(y, {})[f"default:GroupMessage:123|{uid}"] = {
-            "score": 50, "streak": 3,
+            "score": 50,
+            "streak": 3,
         }
 
     def test_streak_continues_from_yesterday(self):
@@ -127,7 +133,9 @@ class TestStreakBonus(unittest.TestCase):
         p, _ = make_plugin()
         # 前天有记录但昨天没有 → 从第 1 天开始
         d2 = (datetime.now() - timedelta(days=2)).strftime("%Y-%m-%d")
-        p._data["daily"].setdefault(d2, {})[f"default:GroupMessage:123|g1"] = {"streak": 5}
+        p._data["daily"].setdefault(d2, {})["default:GroupMessage:123|g1"] = {
+            "streak": 5
+        }
         f, _ = p._get_daily_fortune(FakeEvent(sender_id="g1"))
         self.assertEqual(f["streak"], 1)
 
@@ -135,9 +143,12 @@ class TestStreakBonus(unittest.TestCase):
         p, _ = make_plugin()
         # streak=10 → bonus 封顶 10 分；分数加成后不超过 99 且档位一致
         y = yesterday()
-        p._data["daily"].setdefault(y, {})[f"default:GroupMessage:123|z1"] = {"streak": 9}
-        with mock.patch.object(FortunePlugin, "_generate_daily_fortune",
-                               wraps=p._generate_daily_fortune) as spy:
+        p._data["daily"].setdefault(y, {})["default:GroupMessage:123|z1"] = {
+            "streak": 9
+        }
+        with mock.patch.object(
+            FortunePlugin, "_generate_daily_fortune", wraps=p._generate_daily_fortune
+        ) as spy:  # noqa: F841
             f, _ = p._get_daily_fortune(FakeEvent(sender_id="z1"))
         info = p._grade_for_score(f["score"])
         self.assertEqual((f["min"] if False else info["grade"]), f["grade"])
@@ -145,7 +156,9 @@ class TestStreakBonus(unittest.TestCase):
     def test_bonus_disabled(self):
         p, _ = make_plugin({"streak_bonus_enabled": False})
         y = yesterday()
-        p._data["daily"].setdefault(y, {})[f"default:GroupMessage:123|x1"] = {"streak": 5}
+        p._data["daily"].setdefault(y, {})["default:GroupMessage:123|x1"] = {
+            "streak": 5
+        }
         f, _ = p._get_daily_fortune(FakeEvent(sender_id="x1"))
         self.assertEqual(f["bonus"], 0)
         self.assertEqual(f["streak"], 6)
@@ -214,7 +227,7 @@ class TestAffinity(unittest.TestCase):
         self.assertGreater(len(scores), 1)
 
     def test_levels_cover_all_scores(self):
-        for score in range(0, 101):
+        for score in range(101):
             name, comment = FortunePlugin._affinity_level(score)
             self.assertTrue(name and comment)
         mins = [m for m, _, _ in AFFINITY_LEVELS]

@@ -3,7 +3,14 @@ display_name: 运势占卜
 short_desc: 每日固定运势、星座生肖占卜、观音灵签与群友运势排行
 desc: 运势占卜：星座/生肖/每日运势/抽签/欧皇榜/缘分配对
 help: "发送「/运势」查看今日运势（每人每日一次，连续占卜有加成）；「/运势榜」查看群内今日欧皇榜；「/星座 <星座名>」查看星座今日运势；「/生肖 <生肖>」查看生肖今日运势；「/抽签 <问题>」抽签占卜；「/缘分 <@对方或名字>」缘分配对；「/占卜」查看本帮助"
-version: 1.3.1
+version: 1.3.2
 author: 云晓
 repo: https://github.com/yunxiao258/astrbot_plugin_fortune
 astrbot_version: ">=4.0.0"
+social_link: https://github.com/yunxiao258
+tags:
+  - fortune
+  - entertainment
+  - daily
+  - 运势
+  - 抽签
