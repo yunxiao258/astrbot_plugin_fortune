@@ -13,7 +13,7 @@ AstrBot 运势占卜插件：每日运势（连续占卜加成）、欧皇榜、
 - 内容库共 80+ 条组件（幸运色 12 种、宜 12 种、忌 12 种、评语 25 条、一句话 15 条、忠告 12 条），组合结果丰富
 - **每人每日一次**：当日已占卜过的用户重复查询会返回当天已生成的运势，命运不变（v1.1.0 起按"会话 + 用户"隔离，同群不同人各自占卜）
 - **连续占卜加成**（v1.1.0）：连续第 N 天额外 +2 分/天，封顶 +10；加成后自动重新定档，可通过 `streak_bonus_enabled` 关闭
-- 记录持久化到 `plugin_data`，重启后依然有效
+- 记录通过 `StarTools.get_data_dir()` 持久化到 `data/plugin_data/astrbot_plugin_fortune/`，重启后依然有效
 
 ### 欧皇榜（`/运势榜`，v1.1.0）
 - 展示当前群今日所有已占卜用户的分数排行 Top10（🥇🥈🥉）
@@ -70,7 +70,7 @@ AstrBot 运势占卜插件：每日运势（连续占卜加成）、欧皇榜、
 
 ## 数据
 
-存储于 `plugin_data/astrbot_plugin_fortune/`：
+通过 `StarTools.get_data_dir()` 存储于 `data/plugin_data/astrbot_plugin_fortune/`：
 
 - `fortune_data.json`：今日运势记录（按日期 + 会话 + 用户保存，含连续天数与昵称）
 
